@@ -1,0 +1,51 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: repasseflow
+      POSTGRES_USER: rf_migration
+      POSTGRES_PASSWORD: ${RF_DB_PASSWORD:-development-db}
+      TZ: America/Sao_Paulo
+    volumes:
+      - rfdb:/var/lib/postgresql/data
+      - ./scripts/init-db.sql:/docker-entrypoint-initdb.d/01-roles.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U rf_migration -d repasseflow -h 127.0.0.1"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  migrate:
+    build: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://rf_migration:${RF_DB_PASSWORD:-development-db}@db/repasseflow
+    command: ["alembic","upgrade","head"]
+  api:
+    build: ./backend
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      DATABASE_URL: postgresql+psycopg://rf_app:rf-local-only@db/repasseflow
+      DEMO: ${DEMO:-0}
+      AUTH_PROVIDER: ${AUTH_PROVIDER:-local}
+      SUPABASE_URL: ${SUPABASE_URL:-}
+      SUPABASE_KEY: ${SUPABASE_KEY:-}
+      BILLING_PROVIDER: ${BILLING_PROVIDER:-local}
+      ASAAS_API_KEY: ${ASAAS_API_KEY:-}
+      ASAAS_WEBHOOK_TOKEN: ${ASAAS_WEBHOOK_TOKEN:-}
+    ports:
+      - "127.0.0.1:${RF_API_PORT:-8712}:8712"
+    command: ["sh","-c","if [ \"$$DEMO\" = 1 ]; then python -m app.demo || exit 1; fi; exec uvicorn app.main:app --host 0.0.0.0 --port 8712 --no-access-log"]
+  web:
+    build: ./frontend
+    depends_on: [api]
+    environment:
+      API_URL: http://api:8712
+    ports:
+      - "127.0.0.1:${RF_WEB_PORT:-5173}:5173"
+volumes:
+  rfdb:
+    name: ${COMPOSE_PROJECT_NAME:-saas}-rfdb-${DEMO:-0}
