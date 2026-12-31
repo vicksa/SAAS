@@ -2,7 +2,7 @@ name: CI
 on: [push, pull_request]
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     services:
       db:
         image: postgres:16
@@ -39,5 +39,5 @@ jobs:
           python -m app.demo
           uvicorn app.main:app --port 8712 --no-access-log &
           npm --prefix frontend run dev -- --host 127.0.0.1 &
-          curl -fsS --retry 20 --retry-connrefused http://127.0.0.1:5173/api/me -o /dev/null || curl -fsS http://127.0.0.1:8712/health
+          curl -fsS --retry 30 --retry-connrefused --retry-delay 1 http://127.0.0.1:5173/api/auth/options
           npm --prefix frontend run e2e

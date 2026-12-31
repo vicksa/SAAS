@@ -100,6 +100,11 @@ def supabase(path, body, token=None):
     return r.json()
 
 
+@router.get("/plans")
+def plans(db: Session = Depends(session)):
+    return rows(db, "select * from plans order by price")
+
+
 @router.get("/auth/options")
 def options():
     return {"demo": os.getenv("DEMO") == "1", "provider": provider}

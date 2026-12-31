@@ -9,6 +9,7 @@ Swagger em /docs e especificação em /openapi.json na API. Em desenvolvimento o
 - GET /dashboard, /orders e /reports aceitam start, end, store, marketplace, sku, search, reason, status e minimum. Pedidos usam page e issues. Relatórios usam fmt e kind. Para evidência informe oid.
 - GET /orders/{id} exibe revisões. POST /orders/{id} recebe state, note e assignee. POST /reconcile recebe tolerance.
 - /products, /rules, /billing, /invitations, /tasks e /closings atendem operações específicas. GET /api/consolidated recebe period no primeiro dia do mês e fmt.
+- GET /api/orgs/{org}/privacy exporta a empresa. POST /api/orgs/{org}/privacy/delete exige proprietário, nome, senha e confirmation igual a EXCLUIR.
 - POST /api/webhooks/asaas exige asaas-access-token. GET /api/admin requer autorização explícita de plataforma.
 
 Códigos 401, 403, 409, 422 e 429 correspondem a sessão inválida, falta de permissão, conflito, entrada inválida e limite de tentativas.

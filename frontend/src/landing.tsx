@@ -13,7 +13,7 @@ import { useState } from "react";
 import { motion } from "motion/react";
 import { brand, Button, Theme, money, useData } from "./ui";
 import { Trend } from "./charts";
-const plans = [
+const defaultPlans = [
   ["Starter", "59,90", "1 loja", "300 pedidos", "Conciliação e painel"],
   ["Pro", "129,90", "3 lojas", "2.000 pedidos", "Análise de rentabilidade"],
   ["Business", "249,90", "10 lojas", "10.000 pedidos", "Equipe e fechamento"],
@@ -46,6 +46,32 @@ const questions = [
 export function Landing() {
   const [open, set] = useState(false);
   const options = useData<{ demo: boolean }>("/auth/options");
+  const catalog =
+    useData<
+      {
+        code: string;
+        price: number | null;
+        stores: number | null;
+        orders: number | null;
+      }[]
+    >("/plans");
+  const plans =
+    catalog.data?.map((p) => [
+      p.code,
+      p.price === null ? "Sob consulta" : money(p.price),
+      p.stores
+        ? p.stores + (p.stores === 1 ? " loja" : " lojas")
+        : "Lojas personalizadas",
+      p.orders
+        ? p.orders.toLocaleString("pt-BR") + " pedidos"
+        : "Volume negociado",
+      defaultPlans.find((d) => d[0] === p.code)?.[4] || "",
+    ]) ||
+    defaultPlans.map(([name, price, ...rest]) => [
+      name,
+      name === "Enterprise" ? price : "R$ " + price,
+      ...rest,
+    ]);
   const points = [
     24, 32, 27, 43, 38, 44, 42, 56, 49, 60, 55, 71, 65, 68, 83, 76, 89,
   ].map((n, i) => ({
@@ -192,7 +218,7 @@ export function Landing() {
           {plans.map(([name, price, ...features]) => (
             <article key={name}>
               <h3>{name}</h3>
-              <b>{name === "Enterprise" ? price : "R$ " + price}</b>
+              <b>{price}</b>
               {features.map((v) => (
                 <p key={v}>{v}</p>
               ))}

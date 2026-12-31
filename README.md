@@ -49,7 +49,7 @@ O Compose tem valores locais padrão. Para personalizar, copie `.env.example` pa
 
 ## Execução direta
 
-Requisitos Python 3.12, Node 22 e PostgreSQL 16. Crie o banco vazio `repasseflow` com um usuário administrador local. Execute `psql -d repasseflow -v ON_ERROR_STOP=1 -f scripts/init-db.sql` como o usuário que executará a migration. A senha do perfil de aplicação do script é exclusiva para desenvolvimento local.
+Requisitos Python 3.12, Node 22 e PostgreSQL 16. Crie o banco vazio `repasseflow` com um usuário administrador local. Execute `psql -d repasseflow -v ON_ERROR_STOP=1 -f scripts/init-db.sql` como o usuário que executará a migration. A senha do perfil de aplicação do script é exclusiva para desenvolvimento local. Para recuperar a senha de uma conta local execute `python -m app.local_password` com acesso ao banco ou `docker compose exec api python -m app.local_password`.
 
 ```sh
 python3.12 -m venv .venv

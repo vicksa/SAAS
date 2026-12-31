@@ -245,6 +245,56 @@ export function Account(props: Props & Accept & { me: Me }) {
         )}
         <ErrorBox error={error} />
       </section>
+      {role === "owner" && (
+        <section className="panel">
+          <h3>Dados da empresa</h3>
+          <a className="btn outline" href={"/api" + root + "/privacy"}>
+            Exportar dados da empresa
+          </a>
+          <details>
+            <summary>Excluir empresa</summary>
+            <p>
+              Esta ação remove definitivamente as lojas, os pedidos, o histórico
+              e as permissões desta empresa. Exporte uma cópia antes de
+              continuar.
+            </p>
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                try {
+                  await api(
+                    root + "/privacy/delete",
+                    Object.fromEntries(new FormData(e.currentTarget)),
+                  );
+                  qc.clear();
+                  location.href = "/app";
+                } catch (err) {
+                  notify(String(err));
+                }
+              }}
+            >
+              <label>
+                Digite o nome da empresa
+                <input required name="name" placeholder={settings.org.name} />
+              </label>
+              <label>
+                Senha da conta
+                <input
+                  type="password"
+                  name="password"
+                  autoComplete="current-password"
+                  required
+                />
+              </label>
+              <label>
+                Digite EXCLUIR para confirmar
+                <input name="confirmation" required pattern="EXCLUIR" />
+              </label>
+              <Button className="outline red">Excluir definitivamente</Button>
+            </form>
+          </details>
+        </section>
+      )}
     </>
   );
 }

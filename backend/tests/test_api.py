@@ -154,3 +154,16 @@ def test_limit_and_changed_preview():
         ).status_code
         == 409
     )
+
+
+def test_privacy():
+    c, root, store = account()
+    assert import_file(c, root, store, Path("examples/sintetico.csv").read_bytes()).is_success
+    data = c.get(root + "/privacy").json()
+    assert len(data["orders"]) == 3
+    assert "password" not in data["members"][0]
+    payload = dict(name="Teste", password="local-test-password", confirmation="EXCLUIR")
+    assert c.post(root + "/privacy/delete", json=dict(payload, password="incorrect")).status_code == 403
+    assert c.post(root + "/privacy/delete", json=payload).is_success
+    assert c.get(root + "/privacy").status_code == 403
+    assert c.get("/api/me").json()["organizations"] == []

@@ -6,7 +6,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.exc import SQLAlchemyError
 from starlette.types import ASGIApp, Receive, Scope, Send
 
-from . import admin, auth, billing, closing, imports, ledger, products, reports, team
+from . import admin, auth, billing, closing, imports, ledger, privacy, products, reports, team
 
 
 class BodyLimit:
@@ -84,5 +84,6 @@ for router in (
     team.router,
     closing.router,
     billing.router,
+    privacy.router,
 ):
     app.include_router(router, prefix="/api/orgs/{org}")
