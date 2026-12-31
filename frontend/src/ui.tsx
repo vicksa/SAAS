@@ -86,8 +86,13 @@ export async function api<T>(path: string, body?: unknown): Promise<T> {
   }
   return response.json();
 }
-export const useData = <T,>(path: string) =>
-  useQuery({ queryKey: [path], queryFn: () => api<T>(path), retry: false });
+export const useData = <T,>(path: string, enabled = true) =>
+  useQuery({
+    queryKey: [path],
+    queryFn: () => api<T>(path),
+    retry: false,
+    enabled,
+  });
 export function Loading() {
   return <div role="status" aria-label="Carregando" className="loading" />;
 }

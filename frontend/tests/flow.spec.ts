@@ -16,6 +16,7 @@ test("importação, conferência e exportação", async ({ page }, info) => {
   await button("Criar conta").click();
   await page.getByLabel("Nome da empresa").fill("Mercado Teste");
   await button("Criar empresa").click();
+  await expect(page).toHaveURL(/\/app\/lojas$/);
   await page.getByLabel("Nome da loja").fill("Minha loja");
   await button("Cadastrar loja").click();
   await expect(page.getByText("Loja cadastrada")).toBeVisible();
@@ -38,6 +39,9 @@ test("importação, conferência e exportação", async ({ page }, info) => {
   if (mobile) await button("Abrir menu").click();
   await page.getByRole("link", { name: "Visão financeira" }).click();
   await expect(page.getByText("3 vendas")).toBeVisible();
+  await expect(
+    page.getByRole("columnheader", { name: "Diferença" }),
+  ).toBeVisible();
 });
 test("painel demonstrativo", async ({ page }, info) => {
   page.on("response", (r) => {

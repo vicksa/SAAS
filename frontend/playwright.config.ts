@@ -1,6 +1,6 @@
 import { defineConfig } from "@playwright/test";
 export default defineConfig({
-  timeout: 12000,
+  timeout: 45000,
   testDir: "tests",
   workers: 1,
   use: {

@@ -31,6 +31,7 @@ services:
       DATABASE_URL: postgresql+psycopg://rf_app:rf-local-only@db/repasseflow
       DEMO: ${DEMO:-0}
       AUTH_PROVIDER: ${AUTH_PROVIDER:-local}
+      FRONTEND_ORIGIN: http://localhost:${RF_WEB_PORT:-5173},http://127.0.0.1:${RF_WEB_PORT:-5173}
       SUPABASE_URL: ${SUPABASE_URL:-}
       SUPABASE_KEY: ${SUPABASE_KEY:-}
       BILLING_PROVIDER: ${BILLING_PROVIDER:-local}

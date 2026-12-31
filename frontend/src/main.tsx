@@ -224,7 +224,7 @@ function Workspace() {
     me.data?.organizations.find((o) => o.id === org) ||
     me.data?.organizations[0];
   const root = "/orgs/" + selected?.id;
-  const settings = useData<Settings>(selected ? root + "/settings" : "/me");
+  const settings = useData<Settings>(root + "/settings", !!selected);
   useEffect(() => {
     if (message) {
       const timer = setTimeout(() => notify(""), 4500);
@@ -247,7 +247,7 @@ function Workspace() {
         "/organizations",
         Object.fromEntries(new FormData(e.currentTarget)),
       );
-      await me.refetch();
+      await me.refetch({ throwOnError: true });
       selectCompany(r.id);
       navigate("/app/lojas");
     } catch (err) {
