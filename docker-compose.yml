@@ -40,9 +40,16 @@ services:
     ports:
       - "127.0.0.1:${RF_API_PORT:-8712}:8712"
     command: ["sh","-c","if [ \"$$DEMO\" = 1 ]; then python -m app.demo || exit 1; fi; exec uvicorn app.main:app --host 0.0.0.0 --port 8712 --no-access-log"]
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://127.0.0.1:8712/health', timeout=2)"]
+      interval: 3s
+      timeout: 4s
+      retries: 40
   web:
     build: ./frontend
-    depends_on: [api]
+    depends_on:
+      api:
+        condition: service_healthy
     environment:
       API_URL: http://api:8712
     ports:
